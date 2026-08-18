@@ -36,6 +36,7 @@ export interface RadeonCloudSettingsSnapshot {
 export declare class RadeonCloudWebBackend {
     private readonly ctx;
     private readonly settings;
+    private lastProbe?;
     constructor(ctx: Context, settings: SettingsScope<RadeonCloudConfig>);
     snapshot(probe?: ConnectionProbe): Promise<RadeonCloudSettingsSnapshot>;
     handle(req: IncomingMessage, res: ServerResponse): Promise<void>;

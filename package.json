@@ -1,7 +1,7 @@
 {
   "name": "dsh-radeon-cloud",
   "displayName": "Radeon Cloud Connect",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Passwordless Radeon Cloud SSH onboarding and connection setup for DeepSeek Harness.",
   "keywords": [
     "deepseek-harness",

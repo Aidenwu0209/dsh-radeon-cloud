@@ -1,3 +1,3 @@
 /** Release facts shown in the Web settings page. */
-export const PLUGIN_VERSION = '0.1.0'
+export const PLUGIN_VERSION = '0.2.0'
 export const PRODUCT_NAME = 'Radeon Cloud Connect'

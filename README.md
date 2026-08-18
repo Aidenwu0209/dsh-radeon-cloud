@@ -10,11 +10,15 @@ The normal path has three steps in **Settings → Radeon Cloud**:
 2. Generate and copy a dedicated public key. The private key never leaves the local computer.
 3. Paste the complete `SSH access` block. The plugin extracts the endpoint, writes `ssh radeon-cloud`, and tests the connection.
 
+After a successful probe, the page presents one explicit completion card instead of leaving the user to interpret setup states. It verifies the remote GPU/ROCm runtime, shows the last verification time and latency, and provides copyable `ssh radeon-cloud` and Agent instructions for immediate use.
+
 The plugin also contributes one guided skill and three native tools:
 
 - `radeon_cloud_prepare` creates or reuses the dedicated local key.
 - `radeon_cloud_configure` parses copied access text, installs the alias, and probes it.
 - `radeon_cloud_status` reports local readiness and can retest the connection.
+
+Both connection tools return bounded, read-only runtime facts such as GPU architecture and ROCm availability so an Agent can decide whether the cloud environment is actually ready for work.
 
 ## Local installation
 
@@ -53,6 +57,7 @@ It also accepts a copied block containing `Host`, `Port`, and optional `User` la
 
 - Existing private keys are never overwritten.
 - The plugin owns only a clearly marked section of `~/.ssh/config`.
+- Its managed exact alias is placed before stale duplicate aliases, because OpenSSH keeps the first value it encounters. Unowned blocks remain intact.
 - The previous config is copied to `config.dsh-radeon-cloud.bak` before replacement.
 - Endpoint fields are validated before rendering; pasted SSH options or commands are never copied into the config.
 - Host checking uses OpenSSH `accept-new`; it is never disabled.

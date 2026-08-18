@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { resolveConfig } from '../src/config.js'
-import { parseSshAccess, removeManagedBlock, renderManagedBlock } from '../src/ssh.js'
+import {
+  mergeManagedBlock,
+  parseRemoteEnvironment,
+  parseSshAccess,
+  removeManagedBlock,
+  renderManagedBlock,
+} from '../src/ssh.js'
 
 describe('Radeon Cloud SSH access parser', () => {
   it('parses the copied command shown by the cloud console', () => {
@@ -63,5 +69,42 @@ describe('managed SSH block', () => {
       'Host work',
       '  HostName work.example.com',
     ].join('\n'))
+  })
+
+  it('places the managed alias before an unmanaged duplicate so the current endpoint wins', () => {
+    const config = resolveConfig()
+    const source = ['Host radeon-cloud', '  HostName stale.example.com', '  Port 2222'].join('\n')
+    const merged = mergeManagedBlock(source, config, { host: 'gpu.example.com', port: 30407, user: 'rocm' })
+    expect(merged.indexOf('HostName gpu.example.com')).toBeLessThan(merged.indexOf('HostName stale.example.com'))
+    expect(merged).toContain(source)
+  })
+})
+
+describe('remote GPU readiness output', () => {
+  it('parses the bounded runtime facts shown in the completion state', () => {
+    expect(parseRemoteEnvironment([
+      'DSH_RC_READY=1',
+      'DSH_RC_USER=root',
+      'DSH_RC_HOST=u-example',
+      'DSH_RC_PYTHON=Python 3.12.3',
+      'DSH_RC_ROCMINFO=1',
+      'DSH_RC_GPU_ARCH=gfx1100',
+      'DSH_RC_ROCM_SMI=1',
+    ].join('\n'))).toEqual({
+      user: 'root',
+      hostname: 'u-example',
+      pythonVersion: 'Python 3.12.3',
+      rocminfoAvailable: true,
+      rocmSmiAvailable: true,
+      gpuArch: 'gfx1100',
+    })
+  })
+
+  it('requires the fixed readiness marker and ignores unsafe display values', () => {
+    expect(parseRemoteEnvironment('DSH_RC_ROCMINFO=1')).toBeUndefined()
+    expect(parseRemoteEnvironment('DSH_RC_READY=1\nDSH_RC_HOST=<script>\nDSH_RC_ROCMINFO=0\nDSH_RC_ROCM_SMI=0')).toEqual({
+      rocminfoAvailable: false,
+      rocmSmiAvailable: false,
+    })
   })
 })

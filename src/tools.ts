@@ -82,11 +82,22 @@ function configureTool(
           backupPath: { type: 'string' },
           connectionState: { type: 'string', required: true },
           message: { type: 'string', required: true },
+          gpuArch: { type: 'string' },
+          rocminfoAvailable: { type: 'boolean' },
+          rocmSmiAvailable: { type: 'boolean' },
+          latencyMs: { type: 'integer', required: true },
+          checkedAt: { type: 'string', required: true },
         },
       },
       render: (_args, value) => [{
         type: 'text',
-        text: `Radeon Cloud alias ${value.alias} configured for ${value.user}@${value.host}:${String(value.port)}.\nConnection: ${value.connectionState} — ${value.message}`,
+        text: [
+          `Radeon Cloud alias ${value.alias} configured for ${value.user}@${value.host}:${String(value.port)}.`,
+          `Connection: ${value.connectionState} — ${value.message}`,
+          ...(value.gpuArch === undefined ? [] : [`GPU: ${value.gpuArch}`]),
+          ...(value.rocminfoAvailable === undefined ? [] : [`ROCm: ${value.rocminfoAvailable ? 'ready' : 'not detected'}`]),
+          `Verified in ${String(value.latencyMs)} ms at ${value.checkedAt}.`,
+        ].join('\n'),
       }],
     },
     async execute(args: ConfigureArgs, exec) {
@@ -104,6 +115,13 @@ function configureTool(
         ...(installed.backupPath === undefined ? {} : { backupPath: installed.backupPath }),
         connectionState: probe.state,
         message: probe.message,
+        ...(probe.environment?.gpuArch === undefined ? {} : { gpuArch: probe.environment.gpuArch }),
+        ...(probe.environment === undefined ? {} : {
+          rocminfoAvailable: probe.environment.rocminfoAvailable,
+          rocmSmiAvailable: probe.environment.rocmSmiAvailable,
+        }),
+        latencyMs: probe.latencyMs,
+        checkedAt: probe.checkedAt,
       }
     },
   })
@@ -130,6 +148,11 @@ function statusTool(ctx: Context, readConfig: () => ResolvedRadeonCloudConfig): 
           configInstalled: { type: 'boolean', required: true },
           connectionState: { type: 'string' },
           message: { type: 'string' },
+          gpuArch: { type: 'string' },
+          rocminfoAvailable: { type: 'boolean' },
+          rocmSmiAvailable: { type: 'boolean' },
+          latencyMs: { type: 'integer' },
+          checkedAt: { type: 'string' },
         },
       },
       render: (_args, value) => [{
@@ -141,6 +164,9 @@ function statusTool(ctx: Context, readConfig: () => ResolvedRadeonCloudConfig): 
           `Key: ${value.keyPrepared ? 'ready' : 'missing'}`,
           `SSH config: ${value.configInstalled ? 'ready' : 'missing'}`,
           ...(value.connectionState === undefined ? [] : [`Connection: ${value.connectionState} — ${value.message ?? ''}`]),
+          ...(value.gpuArch === undefined ? [] : [`GPU: ${value.gpuArch}`]),
+          ...(value.rocminfoAvailable === undefined ? [] : [`ROCm: ${value.rocminfoAvailable ? 'ready' : 'not detected'}`]),
+          ...(value.latencyMs === undefined ? [] : [`Verified in ${String(value.latencyMs)} ms at ${value.checkedAt ?? 'unknown time'}.`]),
         ].join('\n'),
       }],
     },
@@ -157,7 +183,17 @@ function statusTool(ctx: Context, readConfig: () => ResolvedRadeonCloudConfig): 
         sshKeygenAvailable: local.sshKeygenAvailable,
         keyPrepared: local.keyPrepared,
         configInstalled: local.configInstalled,
-        ...(probe === undefined ? {} : { connectionState: probe.state, message: probe.message }),
+        ...(probe === undefined ? {} : {
+          connectionState: probe.state,
+          message: probe.message,
+          ...(probe.environment?.gpuArch === undefined ? {} : { gpuArch: probe.environment.gpuArch }),
+          ...(probe.environment === undefined ? {} : {
+            rocminfoAvailable: probe.environment.rocminfoAvailable,
+            rocmSmiAvailable: probe.environment.rocmSmiAvailable,
+          }),
+          latencyMs: probe.latencyMs,
+          checkedAt: probe.checkedAt,
+        }),
       }
     },
   })
