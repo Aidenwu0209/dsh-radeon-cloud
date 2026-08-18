@@ -1,0 +1,4 @@
+# Radeon Cloud Connect bundle patch.
+- insert:
+    - id: radeon-cloud
+      name: dsh-radeon-cloud

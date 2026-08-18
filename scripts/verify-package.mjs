@@ -1,0 +1,25 @@
+import { access, readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = fileURLToPath(new URL('..', import.meta.url))
+const required = [
+  'lib/index.js',
+  'lib/client.js',
+  'lib/types/index.d.ts',
+  'lib/types/client/index.d.ts',
+  'cordis.patch.yml',
+  'skills/radeon-cloud-connect/SKILL.md',
+  'README.md',
+  'README.zh-CN.md',
+  'LICENSE',
+]
+
+await Promise.all(required.map(path => access(join(root, path))))
+const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
+if (manifest.name !== 'dsh-radeon-cloud') throw new Error('unexpected package name')
+if (manifest.displayName !== 'Radeon Cloud Connect') throw new Error('unexpected display name')
+if (manifest.dsh?.bundle?.patch !== './cordis.patch.yml') throw new Error('missing dsh.bundle.patch')
+if (manifest.dsh?.client?.platform !== 'web') throw new Error('missing dsh.client platform')
+if (manifest.scripts?.prepare !== undefined) throw new Error('GitHub install must use committed build output, not prepare')
+console.log(`verified ${required.length} package artifacts`)
