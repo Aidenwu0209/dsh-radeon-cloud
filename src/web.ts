@@ -129,6 +129,8 @@ function messageOf(error: unknown): string {
 }
 
 export class RadeonCloudWebBackend {
+  private lastProbe?: { endpointKey: string; value: ConnectionProbe }
+
   constructor(
     private readonly ctx: Context,
     private readonly settings: SettingsScope<RadeonCloudConfig>,
@@ -140,6 +142,9 @@ export class RadeonCloudWebBackend {
     const config = resolveConfig(value)
     const runtime = await inspectLocalStatus(this.ctx, config)
     const configured = config.host.length > 0 && config.port > 0
+    const endpointKey = `${config.alias}|${config.user}@${config.host}:${String(config.port)}`
+    if (probe !== undefined) this.lastProbe = { endpointKey, value: probe }
+    const visibleProbe = probe ?? (this.lastProbe?.endpointKey === endpointKey ? this.lastProbe.value : undefined)
     return {
       schemaVersion: 1,
       writable: this.ctx.settings.writable,
@@ -150,7 +155,7 @@ export class RadeonCloudWebBackend {
         alias: config.alias,
         ...(configured ? { host: config.host, port: config.port, user: config.user } : {}),
       },
-      ...(probe === undefined ? {} : { probe }),
+      ...(visibleProbe === undefined ? {} : { probe: visibleProbe }),
       release: { pluginVersion: PLUGIN_VERSION, productName: PRODUCT_NAME },
     }
   }
