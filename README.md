@@ -33,7 +33,7 @@ Open **Settings → Radeon Cloud**. The default alias is:
 ssh radeon-cloud
 ```
 
-GitHub installation becomes available after this repository is published with committed `lib/` artifacts:
+Install the published repository with its committed `lib/` artifacts:
 
 ```bash
 npx @deepseek-ai/dsh plugin --profile web add "github:Aidenwu0209/dsh-radeon-cloud#main"
@@ -72,4 +72,7 @@ pnpm run build
 pnpm run check
 ```
 
-Requires Node.js `^22.19.0 || >=24.0.0`, pnpm 11, and OpenSSH Client. Licensed under MIT.
+Requires Node.js `^22.19.0 || >=24.0.0`, DeepSeek Harness
+`>=0.1.0-rc.6 <0.2.0`, pnpm 11, and OpenSSH Client. Exact disposable-profile
+install/start/uninstall results for the current DSH window are recorded in
+[COMPATIBILITY.md](COMPATIBILITY.md). Licensed under MIT.

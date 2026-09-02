@@ -1,7 +1,7 @@
 {
   "name": "dsh-radeon-cloud",
   "displayName": "Radeon Cloud Connect",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Passwordless Radeon Cloud SSH onboarding and connection setup for DeepSeek Harness.",
   "keywords": [
     "deepseek-harness",
@@ -42,7 +42,9 @@
   "files": [
     "lib",
     "skills",
+    "evidence",
     "cordis.patch.yml",
+    "COMPATIBILITY.md",
     "README.md",
     "README.zh-CN.md",
     "LICENSE"
@@ -56,6 +58,17 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "compatibility": {
+      "dsh": ">=0.1.0-rc.6 <0.2.0",
+      "dshReleases": {
+        "0.1.2-alpha.3": "compatible",
+        "0.1.2-alpha.4": "compatible",
+        "0.1.2-alpha.5": "compatible"
+      },
+      "profiles": [
+        "web"
+      ]
     },
     "client": {
       "inject": [

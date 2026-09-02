@@ -33,7 +33,7 @@ npx @deepseek-ai/dsh web
 ssh radeon-cloud
 ```
 
-仓库发布并提交预构建 `lib/` 产物后，可以使用 GitHub 安装：
+可以直接安装已发布且包含预构建 `lib/` 产物的 GitHub 仓库：
 
 ```bash
 npx @deepseek-ai/dsh plugin --profile web add "github:Aidenwu0209/dsh-radeon-cloud#main"
@@ -72,4 +72,7 @@ pnpm run build
 pnpm run check
 ```
 
-需要 Node.js `^22.19.0 || >=24.0.0`、pnpm 11 和 OpenSSH Client。采用 MIT 许可证。
+需要 Node.js `^22.19.0 || >=24.0.0`、DeepSeek Harness
+`>=0.1.0-rc.6 <0.2.0`、pnpm 11 和 OpenSSH Client。当前 DSH 滚动窗口的
+精确一次性 Profile 安装、启动与卸载结果见 [COMPATIBILITY.md](COMPATIBILITY.md)。
+采用 MIT 许可证。
